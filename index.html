@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="ブラウザだけで動くシンプルなタスク管理アプリ">
+<title>task_kanri | タスク管理</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📋</text></svg>">
+<script>
+/* CSS 読み込み前にテーマを確定し、ページ表示時のチラつきを防ぐ */
+try {
+  var savedTheme = localStorage.getItem('task-kanri:theme');
+  document.documentElement.dataset.theme =
+    savedTheme === 'light' || savedTheme === 'dark'
+      ? savedTheme
+      : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+} catch (e) {
+  document.documentElement.dataset.theme = 'light';
+}
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="app-header">
+    <h1 class="app-title">📋 task_kanri</h1>
+    <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="テーマ切替">🌙</button>
+  </header>
+
+  <form id="add-form" class="add-form" autocomplete="off">
+    <input id="new-title" type="text" placeholder="新しいタスクを入力…" maxlength="200" required aria-label="新しいタスク名">
+    <input id="new-due" type="date" aria-label="期限">
+    <select id="new-priority" aria-label="優先度">
+      <option value="high">優先度: 高</option>
+      <option value="medium" selected>優先度: 中</option>
+      <option value="low">優先度: 低</option>
+    </select>
+    <button type="submit" class="btn primary">追加</button>
+  </form>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="検索（ / キーでフォーカス）" aria-label="タスクを検索">
+    <div class="filters" role="group" aria-label="表示フィルター">
+      <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">すべて <span class="count" id="count-all">0</span></button>
+      <button type="button" class="filter-btn" data-filter="active" aria-pressed="false">未完了 <span class="count" id="count-active">0</span></button>
+      <button type="button" class="filter-btn" data-filter="completed" aria-pressed="false">完了 <span class="count" id="count-completed">0</span></button>
+    </div>
+    <select id="sort" aria-label="並び順">
+      <option value="manual">並び順: 手動</option>
+      <option value="due">並び順: 期限</option>
+      <option value="priority">並び順: 優先度</option>
+      <option value="created">並び順: 新着</option>
+    </select>
+  </div>
+
+  <div class="progress" role="status" aria-live="polite">
+    <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
+    <span id="progress-text" class="progress-text">0 / 0 完了 (0%)</span>
+  </div>
+
+  <ul id="task-list" class="task-list"></ul>
+  <p id="empty-state" class="empty-state" hidden></p>
+
+  <div class="list-footer">
+    <span id="items-left">残り 0 件</span>
+    <button id="clear-completed" class="btn ghost" type="button">完了済みを削除</button>
+  </div>
+
+  <footer class="app-footer">
+    <div class="data-actions">
+      <button id="export-btn" class="btn ghost" type="button">エクスポート (JSON)</button>
+      <label class="btn ghost import-label">
+        インポート (JSON)
+        <input id="import-input" type="file" accept="application/json,.json" hidden>
+      </label>
+    </div>
+    <small>データはこのブラウザの localStorage にのみ保存されます。</small>
+  </footer>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite">
+  <span id="toast-message"></span>
+  <button id="toast-action" class="toast-action" type="button" hidden>元に戻す</button>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
